@@ -1,12 +1,15 @@
 import { useState } from "react";
 
-// The same badge slot works with a future API URL or the local placeholder.
-export default function ClubBadge({ name, url }) {
-  const [failed, setFailed] = useState(false);
+export default function ClubBadge({ name, url, fallbackUrl }) {
+  const [attempt, setAttempt] = useState(0);
+  const images = [url, fallbackUrl].filter(Boolean);
+  const nextImage = () => setAttempt((previous) => Math.max(previous, attempt + 1));
   return (
     <span className="club-badge">
-      {url && !failed ? (
-        <img src={url} alt={name + " badge"} onError={() => setFailed(true)} />
+      {images[attempt] ? (
+        <img key={images[attempt]} src={images[attempt]} alt={name + " badge"} referrerPolicy="no-referrer"
+          onError={nextImage}
+          onLoad={(event) => { if (event.currentTarget.naturalWidth < 4) nextImage(); }} />
       ) : (
         <svg
           viewBox="0 0 32 36"

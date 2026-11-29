@@ -1,21 +1,24 @@
-# ScoutDB front-end prototype
+# Scout DB frontend
 
-Scaffolded using create-vite with the React template. No backend, authentication, or model calls.
+Run the API from the repository root.
 
-## Run
+```powershell
+py -m pip install -r requirements.txt
+py -m uvicorn api:app --host 127.0.0.1 --port 8000
+```
 
-`npm install` then `npm run dev`. Production build: `npm run build`.
+Run React in a second terminal.
 
-## Structure
+```powershell
+cd front-end
+npm ci
+npm run dev
+```
 
-- src/App.jsx: search, 1.5-second loading, report flow.
-- src/data/demoPlayer.js: illustrative data and future integration boundary.
-- src/components: reusable player card, panels, pagination, charts, attributes and projections.
-- src/App.css: visual styles, responsive layout and reduced-motion handling.
-- src/components/Artwork.jsx: native text wordmark and reusable SVG person silhouettes; no screenshot artwork is rendered.
+Open http://127.0.0.1:5173 and search for a 2025–26 player. Vite proxies `/api` to FastAPI on port 8000. The player and team CSVs and `Attribute Dataset/report_attributes_32_percentiles_2025-26.csv` are read from the repository.
 
-Search Moussa Dembélé (or Moussa Dembele) and Will Hughes for their demo reports. Capitalization, accents, and extra spaces are ignored; all other entries fall back to Julian Draxler. Three left pages and two right pages navigate independently, wrapping at either end. On small screens the report stacks vertically. Text, charts, tables and controls are real UI; similar-player crests are placeholders. Matte surfaces share CSS palette variables. Fixed layout slots keep navigation and report dimensions stable across every panel combination. Development summaries are derived from each demo history. Replace these and map real data into demoPlayer's structure when integrating the backend.
+The report loads actual season results, attribute percentiles, historical lookalikes, and a three-season rating trend. It uses the saved attacker or midfielder ratings when the available seasons all have them. Otherwise, it ranks the existing role scores from the master player CSV within position and season, using a 450-minute minimum. The headline rating uses the latest point in that same series.
 
-Team styling: demoPlayer.clubBadgeUrl supplies the future badge image; clubColor and clubTextColor control the name banner. ClubBadge shows a shield placeholder when a badge is missing or fails to load. No team API is called.
+The app loads club branding and player photos from the public provider links and IDs in the datasets. It shows unavailable sections or neutral placeholders where data or an image is missing.
 
-The two added examples use fictional demo-season values and club associations for UI testing, not current statistics. Their complete fixtures live in src/data/moussaDembele.js and src/data/willHughes.js; name matching is in src/data/findDemoPlayer.js.
+Use `npm run build` for the production frontend. Its same-origin `/api` requests need to be routed to a running FastAPI service.

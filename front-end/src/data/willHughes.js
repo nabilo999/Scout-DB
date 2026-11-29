@@ -1,11 +1,12 @@
-// Fictional demo-season values for UI testing, not current player statistics.
+import { hughesAttributePreview } from "./attributePercentilePreview.js";
+
+// Demo report with Will Hughes's 2025–26 attribute percentiles.
 export const willHughes = {
   "name": "Will Hughes",
   "club": "Crystal Palace",
   "clubBadgeUrl": null,
   "clubColor": "#2354b4",
   "clubTextColor": "#ffffff",
-  "percentile": 77,
   "position": "CM",
   "age": 27,
   "value": "£8,500,000",
@@ -43,14 +44,7 @@ export const willHughes = {
       "87%"
     ]
   ],
-  "distribution": [
-    62,
-    79,
-    70,
-    81,
-    84,
-    58
-  ],
+  ...hughesAttributePreview,
   "history": [
     {
       "season": "19–20",
@@ -63,107 +57,6 @@ export const willHughes = {
     {
       "season": "22–23",
       "rating": 77
-    }
-  ],
-  "attributes": [
-    {
-      "title": "Physical",
-      "rows": [
-        [
-          "Acceleration",
-          57,
-          "Sprint Speed",
-          55
-        ],
-        [
-          "Agility",
-          71,
-          "Balance",
-          76
-        ],
-        [
-          "Jumping",
-          54,
-          "Stamina",
-          84
-        ],
-        [
-          "Strength",
-          68,
-          "Reactions",
-          79
-        ]
-      ]
-    },
-    {
-      "title": "Mental",
-      "rows": [
-        [
-          "Aggression",
-          83,
-          "Interceptions",
-          84
-        ],
-        [
-          "Attack Position",
-          61,
-          "Vision",
-          79
-        ]
-      ]
-    },
-    {
-      "title": "Technical",
-      "rows": [
-        [
-          "Ball Control",
-          82,
-          "Crossing",
-          65
-        ],
-        [
-          "Dribbling",
-          75,
-          "Finishing",
-          48
-        ],
-        [
-          "FK Acc.",
-          58,
-          "Heading Acc.",
-          47
-        ],
-        [
-          "Long Passing",
-          81,
-          "Short Passing",
-          85
-        ],
-        [
-          "Marking",
-          79,
-          "Shot Power",
-          59
-        ],
-        [
-          "Long Shots",
-          62,
-          "Stand Tackle",
-          83
-        ],
-        [
-          "Sliding Tackle",
-          78,
-          "Volleys",
-          44
-        ],
-        [
-          "Curve",
-          66,
-          "Penalties",
-          50
-        ]
-      ]
     }
   ],
   "projections": [

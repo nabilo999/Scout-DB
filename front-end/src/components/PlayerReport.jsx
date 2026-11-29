@@ -4,7 +4,8 @@ import OverviewPanel from "./OverviewPanel";
 import PageControls from "./PageControls";
 import Attributes from "./Attributes";
 import Projections from "./Projections";
-export default function PlayerReport({ player, onBack }) {
+
+export default function PlayerReport({ player, playerId }) {
   const [overviewPage, setOverviewPage] = useState(0);
   const [detailsPage, setDetailsPage] = useState(0);
   return (
@@ -21,7 +22,7 @@ export default function PlayerReport({ player, onBack }) {
               pages={[
                 "Attribute distribution",
                 "Season snapshot",
-                "Development",
+                "Rating trend",
               ]}
               selected={overviewPage}
               onChange={setOverviewPage}
@@ -30,26 +31,26 @@ export default function PlayerReport({ player, onBack }) {
           </section>
           <section className="report-right">
             <header className="details-header">
-              <h2>ATTRIBUTES</h2>
+              <h2>{detailsPage === 0 ? "Attributes" : "Projections"}</h2>
               <PageControls
-                pages={["Player attributes", "Projections and similar players"]}
+                pages={["Player attributes", "Projections and historical comparisons"]}
                 selected={detailsPage}
                 onChange={setDetailsPage}
                 label="details page"
               />
             </header>
             <div className="details-content" key={detailsPage}>
-              {detailsPage === 0 ? (
-                <Attributes groups={player.attributes} />
-              ) : (
-                <Projections player={player} />
-              )}
+              {detailsPage === 0 && (player.attributes
+                ? <Attributes groups={player.attributes} />
+                : <p className="panel-message">No attribute ratings available.</p>)}
+              {detailsPage === 1 && <Projections player={player} />}
             </div>
           </section>
         </div>
       </div>
       <footer className="report-footer">
-        <button onClick={onBack}>← New search</button>
+        <a className="action-button" href="#/"><span aria-hidden="true">←</span> New Search</a>
+        <a className="action-button primary-action" href={`#/scout/${encodeURIComponent(playerId)}`}>Scout <span aria-hidden="true">→</span></a>
       </footer>
     </main>
   );

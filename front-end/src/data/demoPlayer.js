@@ -1,4 +1,6 @@
-// Illustrative data only. Map future API results to this structure.
+import { draxlerAttributePreview } from "./attributePercentilePreview.js";
+
+// Demo report with a labeled sample for attribute percentiles.
 export const demoPlayer = {
   name: "Julian Draxler",
   club: "Wanderers",
@@ -6,7 +8,6 @@ export const demoPlayer = {
   clubBadgeUrl: null,
   clubColor: "#ed1526",
   clubTextColor: "#ffffff",
-  percentile: 86,
   position: "LM",
   age: 25,
   value: "£27,500,000",
@@ -19,42 +20,11 @@ export const demoPlayer = {
     ["Shots on Target", "25", "Shots", "32"],
     ["Passes Completed", "1,842", "Pass Accuracy", "89%"],
   ],
-  distribution: [80, 94, 68, 35, 69, 82],
+  ...draxlerAttributePreview,
   history: [
     { season: "19–20", rating: 78 },
     { season: "21–22", rating: 83 },
     { season: "22–23", rating: 86 },
-  ],
-  attributes: [
-    {
-      title: "Physical",
-      rows: [
-        ["Acceleration", 79, "Sprint Speed", 78],
-        ["Agility", 85, "Balance", 76],
-        ["Jumping", 64, "Stamina", 69],
-        ["Strength", 62, "Reactions", 80],
-      ],
-    },
-    {
-      title: "Mental",
-      rows: [
-        ["Aggression", 49, "Interceptions", 38],
-        ["Attack Position", 76, "Vision", 76],
-      ],
-    },
-    {
-      title: "Technical",
-      rows: [
-        ["Ball Control", 96, "Crossing", 86],
-        ["Dribbling", 95, "Finishing", 83],
-        ["FK Acc.", 78, "Heading Acc.", 58],
-        ["Long Passing", 86, "Short Passing", 91],
-        ["Marking", 34, "Shot Power", 91],
-        ["Long Shots", 93, "Stand Tackle", 45],
-        ["Sliding Tackle", 34, "Volleys", 87],
-        ["Curve", 95, "Penalties", 70],
-      ],
-    },
   ],
   projections: [
     ["Projected Appearances", "34"],

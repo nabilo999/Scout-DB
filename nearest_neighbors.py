@@ -119,6 +119,7 @@ def check_latest_season(matches, min_minutes=450):
 def find_similar_players(
     player_name, n_neighbors=20, min_minutes=450, show_graph=True, return_report=False,
     use_regular_season=False, player_id=None, n_shown=5,
+    *, season=None, league=None, tables=None, save_graph=True, verbose=True,
 ):
     """Print and return the closest earlier player-seasons and their average outlook.
 
@@ -137,8 +138,13 @@ def find_similar_players(
         find_similar_players("David Silva")     # midfielder data
         find_similar_players("Sergio Agüero", use_regular_season=True)
     """
-    attack, midfield = load_player_tables()
+    attack, midfield = tables if tables is not None else load_player_tables()
     matches = find_player_rows(attack, midfield, player_name, player_id)
+
+    if season is not None:
+        if not (matches["season"] == season).any():
+            raise ValueError(f"Player not found: {player_name} in {season}")
+        matches = matches[matches["season"] <= season]
 
     # Small samples make per-90 numbers unreliable: warn, or switch season if asked.
     latest, latest_minutes, regular, regular_minutes = check_latest_season(matches, min_minutes)
@@ -156,9 +162,15 @@ def find_similar_players(
             warning = (f"{small}, so these matches are unreliable. His latest season with "
                        f"{min_minutes}+ minutes is {regular} ({regular_minutes} min); "
                        f"use use_regular_season=True to compare that season instead.")
-        print(f"\nWARNING: {warning}")
+        if verbose:
+            print(f"\nWARNING: {warning}")
 
-    current = matches[matches["season"] == query_season].sort_values("minutes").iloc[-1]
+    current_rows = matches[matches["season"] == query_season]
+    if league is not None:
+        current_rows = current_rows[current_rows["league"] == league]
+        if current_rows.empty:
+            raise ValueError(f"Player not found: {player_name} in {league} {query_season}")
+    current = current_rows.sort_values("minutes").iloc[-1]
     source = attack if current["tm_position"] == "Attack" else midfield
     features = ATTACK_FEATURES if current["tm_position"] == "Attack" else MIDFIELD_FEATURES
 
@@ -169,7 +181,9 @@ def find_similar_players(
     ]
     if current_rows.empty:
         current_rows = pd.DataFrame([current])
-    current = current_rows.sort_values("season").iloc[-1]
+    if league is not None:
+        current_rows = current_rows[current_rows["league"] == league]
+    current = current_rows.sort_values("minutes").iloc[-1]
 
     candidates = source[
         (source["tm_sub_position"] == current["tm_sub_position"])
@@ -219,35 +233,9 @@ def find_similar_players(
     ))
     results_table = closest[columns].reset_index(drop=True)
 
-    print(f"\nClosest historical matches for {current['player']} ({current['season']}):")
-    print(results_table.to_string(index=False))
-
-    # Show the five closest players in red and the next ten in yellow.
-    shown = ranked.head(n_shown + 10).copy()
-    shown["label"] = shown["player"] + " (" + shown["season"] + ")"
-    shown = shown.iloc[::-1]
-    colors = ["red" if rank < n_shown else "gold"
-              for rank in range(len(shown) - 1, -1, -1)]
-
-    figure, axis = plt.subplots(figsize=(10, max(5, len(shown) * 0.38)))
-    bars = axis.barh(shown["label"], shown["distance"], color=colors, edgecolor="black")
-    axis.axvline(0, color="green", linestyle="--", linewidth=1.5,
-                 label=f"{current['player']} reference (distance 0)")
-    axis.set_title(f"Historical neighbors of {current['player']} ({current['season']})")
-    axis.set_xlabel("KNN distance from selected player's profile (lower is closer)")
-    axis.set_ylabel("Historical player-season")
-    axis.grid(axis="x", alpha=0.25)
-    axis.bar_label(bars, fmt="%.2f", padding=4, fontsize=8)
-    axis.legend(handles=[
-        Patch(facecolor="red", edgecolor="black", label=f"Closest {min(n_shown, len(shown))}"),
-        Patch(facecolor="gold", edgecolor="black", label="Next 10"),
-        Line2D([0], [0], color="green", linestyle="--",
-               label=f"{current['player']} reference (distance 0)"),
-    ], loc="upper left", bbox_to_anchor=(1.02, 1))
-    figure.tight_layout(rect=(0, 0, 0.76, 1))
-    graph_path = Path(__file__).parent / "player_similarity.png"
-    figure.savefig(graph_path, dpi=160)
-    print(f"\nSaved similarity graph to: {graph_path}")
+    if verbose:
+        print(f"\nClosest historical matches for {current['player']} ({current['season']}):")
+        print(results_table.to_string(index=False))
 
     # Follow each comparable player into the next season and average observed stats.
     outcome_features = OUTCOME_EXTRA + [
@@ -258,13 +246,14 @@ def find_similar_players(
     for _, neighbor in results.iterrows():
         start_year = int(neighbor["season"][:4])
         next_season = f"{start_year + 1}-{(start_year + 2) % 100:02d}"
-        next_rows = source[source["season"] == next_season]
+        next_season_rows = source[source["season"] == next_season]
+        next_rows = next_season_rows.iloc[0:0]
 
         if pd.notna(neighbor["tm_player_id"]):
-            next_rows = next_rows[next_rows["tm_player_id"] == neighbor["tm_player_id"]]
+            next_rows = next_season_rows[next_season_rows["tm_player_id"] == neighbor["tm_player_id"]]
         if next_rows.empty and pd.notna(neighbor["understat_player_id"]):
-            next_rows = next_rows[
-                next_rows["understat_player_id"] == neighbor["understat_player_id"]
+            next_rows = next_season_rows[
+                next_season_rows["understat_player_id"] == neighbor["understat_player_id"]
             ]
 
         if not next_rows.empty:
@@ -283,18 +272,17 @@ def find_similar_players(
     outcome_table = pd.DataFrame()
     if outcomes:
         outcome_table = pd.DataFrame(outcomes)
-        print(f"\nObserved next-season outcomes ({len(outcomes)} of {len(results)} matches):")
-        print(outcome_table.to_string(index=False))
         average = outcome_table[outcome_features].mean().rename("average_prediction")
-        print("\nSimple average prediction from observed follow-ups:")
-        print(average.to_frame().round(3).to_string())
-    else:
+        if verbose:
+            print(f"\nObserved next-season outcomes ({len(outcomes)} of {len(results)} matches):")
+            print(outcome_table.to_string(index=False))
+            print("\nSimple average prediction from observed follow-ups:")
+            print(average.to_frame().round(3).to_string())
+    elif verbose:
         print("\nNo matched players had an observed next-season row in these files.")
 
-    if show_graph:
-        plt.show()
-    else:
-        plt.close(figure)
+    if save_graph or show_graph:
+        plot_neighbors(ranked, current, n_shown, save_graph, show_graph, verbose)
 
     if return_report:
         prediction = None
@@ -311,7 +299,9 @@ def find_similar_players(
             "season": current["season"],
             "position": current["tm_sub_position"],
             "current_stats": current_stats,
-            "matches": json.loads(results_table.to_json(orient="records")),
+            "matches": json.loads(results_table.assign(
+                player_id=closest["understat_player_id"].reset_index(drop=True)
+            ).to_json(orient="records")),
             "outcomes": json.loads(outcome_table.to_json(orient="records")),
             "prediction": prediction,
             "prediction_coverage": f"{len(outcome_table)} of {len(results)}",
@@ -319,6 +309,37 @@ def find_similar_players(
         }
     return results_table
 
+
+def plot_neighbors(ranked, current, n_neighbors, save_graph, show_graph, verbose):
+    shown = ranked.head(n_neighbors + 10).copy()
+    shown["label"] = shown["player"] + " (" + shown["season"] + ")"
+    shown = shown.iloc[::-1]
+    colors = ["red" if rank < n_neighbors else "gold"
+              for rank in range(len(shown) - 1, -1, -1)]
+
+    figure, axis = plt.subplots(figsize=(10, max(5, len(shown) * 0.38)))
+    bars = axis.barh(shown["label"], shown["distance"], color=colors, edgecolor="black")
+    axis.axvline(0, color="green", linestyle="--", linewidth=1.5)
+    axis.set_title(f"Historical neighbors of {current['player']} ({current['season']})")
+    axis.set_xlabel("KNN distance from selected player's profile (lower is closer)")
+    axis.set_ylabel("Historical player-season")
+    axis.grid(axis="x", alpha=0.25)
+    axis.bar_label(bars, fmt="%.2f", padding=4, fontsize=8)
+    axis.legend(handles=[
+        Patch(facecolor="red", edgecolor="black", label=f"Closest {min(n_neighbors, len(shown))}"),
+        Patch(facecolor="gold", edgecolor="black", label="Next 10"),
+        Line2D([0], [0], color="green", linestyle="--",
+               label=f"{current['player']} reference (distance 0)"),
+    ], loc="upper left", bbox_to_anchor=(1.02, 1))
+    figure.tight_layout(rect=(0, 0, 0.76, 1))
+    if save_graph:
+        graph_path = Path(__file__).parent / "player_similarity.png"
+        figure.savefig(graph_path, dpi=160)
+        if verbose:
+            print(f"\nSaved similarity graph to: {graph_path}")
+    if show_graph:
+        plt.show()
+    plt.close(figure)
 
 
 if __name__ == "__main__":

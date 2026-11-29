@@ -1,17 +1,22 @@
 function Rating({ value }) {
+  if (value == null) {
+    return <span className="rating rating-unavailable" title="Rating unavailable">—</span>;
+  }
+
+  const display = Math.round(value);
   let color = "red";
-  if (value >= 90) color = "dark-green";
-  else if (value >= 80) color = "green";
-  else if (value >= 70) color = "yellow";
-  else if (value >= 50) color = "orange";
-  return <span className={"rating rating-" + color}>{value}</span>;
+  if (display >= 90) color = "dark-green";
+  else if (display >= 80) color = "green";
+  else if (display >= 70) color = "yellow";
+  else if (display >= 50) color = "orange";
+  return <span className={"rating rating-" + color}>{display}</span>;
 }
 export default function Attributes({ groups }) {
   return (
     <div className="attributes">
       {groups.map((group) => (
         <section className="attribute-group" key={group.title}>
-          <h3>{group.title}:</h3>
+          <h3>{group.title}</h3>
           {group.rows.map((row) => (
             <div className="attribute-row" key={row[0]}>
               <div>

@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 export function ScoutLogo() {
   return (
     <div className="scout-logo" aria-label="ScoutDB">
@@ -21,12 +23,18 @@ function PersonIcon({ className, label }) {
   );
 }
 
-export function PlayerPortrait() {
-  return <PersonIcon className="player-portrait" label="Player silhouette" />;
+function Portrait({ name, url }) {
+  const [failed, setFailed] = useState(false);
+  if (!url || failed) {
+    return <PersonIcon className="player-portrait" label={name + " silhouette"} />;
+  }
+  return (
+    <img className="player-portrait" src={url} alt={name + " photo"}
+      decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)}
+      onLoad={(event) => { if (event.currentTarget.naturalWidth < 4) setFailed(true); }} />
+  );
 }
 
-export function SimilarPortrait({ name }) {
-  return (
-    <PersonIcon className="similar-portrait" label={name + " silhouette"} />
-  );
+export function PlayerPortrait({ name, url }) {
+  return <Portrait key={url} name={name} url={url} />;
 }

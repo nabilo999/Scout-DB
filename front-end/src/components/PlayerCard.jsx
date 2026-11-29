@@ -6,17 +6,17 @@ export default function PlayerCard({ player }) {
       className="player-card-shell"
       aria-label="Player identity"
       style={{
-        "--club-color": player.clubColor || "var(--red)",
+        "--club-color": player.clubColor || "var(--ink)",
         "--club-text-color": player.clubTextColor || "#fff",
       }}
     >
       <div className="player-card">
         <div className="player-name">
-          <h2>{player.name}</h2>
+          <h2 title={player.name}>{player.name}</h2>
         </div>
         <div className="player-details">
           <div className="portrait-space">
-            <PlayerPortrait />
+            <PlayerPortrait name={player.name} url={player.photoUrl} />
           </div>
           <div className="identity-stats">
             <div className="club-name">
@@ -24,18 +24,19 @@ export default function PlayerCard({ player }) {
                 key={player.clubBadgeUrl || player.club}
                 name={player.club}
                 url={player.clubBadgeUrl}
+                fallbackUrl={player.fallbackBadgeUrl}
               />
-              <span>{player.club}</span>
+              <span className="club-name-text" title={player.club}>{player.club}</span>
             </div>
             <div className="headline-stats">
               {[
-                ["PCTL", player.percentile],
+                ["RATING", player.percentile],
                 ["POS", player.position],
                 ["AGE", player.age],
               ].map(([label, value]) => (
                 <div key={label}>
                   <span>{label}</span>
-                  <strong>{value}</strong>
+                  <strong>{value ?? "—"}</strong>
                 </div>
               ))}
             </div>
@@ -44,14 +45,17 @@ export default function PlayerCard({ player }) {
                 <dt>VALUE</dt>
                 <dd>{player.value}</dd>
               </div>
-              <div>
-                <dt>FITNESS</dt>
-                <dd className="fit">{player.fitness}</dd>
-              </div>
-              <div>
-                <dt>DEVELOPMENT</dt>
-                <dd className="improving">{player.development}</dd>
-              </div>
+              {player.season ? (
+                <>
+                  <div><dt>SEASON</dt><dd>{player.season}</dd></div>
+                  <div><dt>MINUTES</dt><dd>{player.minutes}</dd></div>
+                </>
+              ) : (
+                <>
+                  <div><dt>FITNESS</dt><dd className="fit">{player.fitness}</dd></div>
+                  <div><dt>DEVELOPMENT</dt><dd className="improving">{player.development}</dd></div>
+                </>
+              )}
             </dl>
           </div>
         </div>
