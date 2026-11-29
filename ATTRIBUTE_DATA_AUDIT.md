@@ -6,7 +6,7 @@ Goalkeeping attributes have been removed from all three frontend player fixtures
 
 ## 1. Have directly in the current data: none
 
-None of the 28 displayed attributes has a direct measurement column in the active player files. We do have inputs for some performance proxies below.
+None of the 28 displayed attributes has a direct measurement column in the active player files. The available columns support three potential performance proxies.
 
 ## 2. Can derive useful performance proxies: 3
 
@@ -14,11 +14,11 @@ These are candidates for future scores, not implemented ratings or direct observ
 
 | Group | Attribute | Available inputs and possible score |
 |---|---|---|
-| Technical | Finishing | `non_penalty_goals`, `npxg`, `minutes`: non-penalty goals above expected per 90. Require enough minutes and shots; small samples are noisy. |
+| Technical | Finishing | `non_penalty_goals`, `npxg`, `minutes`: non-penalty goals above expected per 90. Small samples of minutes or shots make this measure noisy. |
 | Mental | Attack Position | `npxg`, `shots`, `minutes`: non-penalty xG per 90 as a chance-getting proxy, with shot volume as context. Measures attacking opportunities, not tracked positioning or movement. |
 | Mental | Vision | `xa`, `key_passes`, `minutes`: expected assists and key passes per 90 as a chance-creation proxy. Measures observed creation, not a player's ability to see every available pass. |
 
-Exact formulas and any weighting still need to be chosen. For shot conversion or xG per shot, the active data has all shots but no non-penalty shot count; do not silently mix non-penalty goals/xG with an all-shots denominator.
+Exact formulas and any weighting still need to be chosen. The active data records total shots. Non-penalty shot conversion and non-penalty xG per shot require a separate non-penalty shot count.
 
 ## 3. Do not have enough evidence to score as named: 25
 
@@ -48,4 +48,4 @@ Exact formulas and any weighting still need to be chosen. For shot conversion or
 
 Using these requires a separate join with player identities, clubs and seasons reconciled and row-level coverage checked. The archived files have not been modified or connected.
 
-When scoring is implemented: calculate supported raw scores first, then percentiles within an appropriate position/season comparison group. Handle low samples and missing data explicitly. A percentile cannot supply evidence for an unmeasured attribute.
+The proposed scoring method calculates raw scores first, then percentiles within each position and season, with explicit handling for small samples and missing data. A percentile cannot supply evidence for an unmeasured attribute.

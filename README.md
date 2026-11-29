@@ -1,14 +1,5 @@
 # Scout DB
 
-## Deploy on Vercel
-
-1. In Vercel, select **Add New → Project**, connect GitHub and import **nabilo999/Scout-DB**.
-2. Select the **main** branch and keep the project root at **./**. The root `vercel.json` builds the Vite site in `front-end` and sends `/api/*` to the Python 3.12 FastAPI service. Keep the build settings from the repository.
-3. Click **Deploy**. The backend build runs `python -m teamfit.prepare` to verify the packaged development model and retrain it if its inputs changed. The seven runtime CSVs and fitted pipelines ship with the backend. The current app requires no API keys or database credentials.
-4. Open the deployment URL, search **Bukayo Saka**, open **Scout**, and select **Serie A → Como**. With the 2025–26 data, the result rounds to **87/100** and includes a development outlook. A new API instance logs `Loaded packaged Team Fit model.` when it first scores a supported player.
-
-To update the model, install `requirements.txt` using Python 3.12, run `python -m teamfit.prepare` from the repository root, and commit the updated data, model code and `teamfit/artifacts/development_model.pkl` together. The input signature covers the training data, model source, Python minor version and numerical library versions. The API uses the fitted pipelines for predictions and the CSVs for player profiles, squad comparisons and historical evidence.
-
 ScoutIQ is a football scouting decision-support prototype. It helps a recruitment team answer three related questions about a player:
 
 1. **Current ability:** What does the player contribute now, relative to players in the same role?
@@ -16,6 +7,10 @@ ScoutIQ is a football scouting decision-support prototype. It helps a recruitmen
 3. **Team fit:** How closely does the player's profile match the style and needs of a selected team?
 
 The project turns season statistics into explainable comparisons and shortlists. It is intended to support scouts and analysts, not to make transfer decisions on their behalf. Scores should show the evidence and assumptions behind them.
+
+## Hosting
+
+The Vercel configuration serves the React frontend and routes `/api/*` to the Python 3.12 FastAPI service. The backend includes the seven scouting datasets and the fitted Team Fit model.
 
 ## Product idea
 

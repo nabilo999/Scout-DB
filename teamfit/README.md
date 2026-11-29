@@ -11,14 +11,14 @@ python3 -m teamfit --club "Como" --role ST --top 20 --csv como.csv
 python3 -m teamfit "Bukayo Saka"                                   # clubs for a player, style fit
 python3 -m teamfit "Bukayo Saka" --development                     # ... ranked by projected score
 python3 -m teamfit "Florian Wirtz" --season 2024-25 --leagues EPL ESP --top 5
-python3 -m teamfit "Sergio Aguero" --regular-season               # latest season under 900 min? use his last full one
+python3 -m teamfit "Sergio Aguero" --regular-season               # latest season with at least 900 minutes
 python3 -m teamfit --evaluate                                      # test the models
 python3 -m teamfit --team-styles team_styles.csv --target-season 2025-26
 ```
 
 **Small seasons.** If a player's latest season has under 900 minutes, the player view prints a warning, because per-90 numbers from a small sample are unreliable. The warning names his latest season with 900+ minutes. `--regular-season` switches to that season, and adding `--target-season 2025-26` compares him with today's clubs rather than the clubs of that season. If he has no 900-minute season at all, the warning says the results are unreliable. Club shortlists already include only players with 900+ minutes.
 
-Roles for `--club`: `CB FB DM CM AM W ST`. Needs Python 3.9+ with pandas, numpy and scikit-learn (`pip install -r requirements.txt`). If a name matches several players or clubs, the tool lists the options.
+Roles for `--club`: `CB FB DM CM AM W ST`. The release uses Python 3.12 with pandas, NumPy and scikit-learn. If a name matches several players or clubs, the tool lists the options.
 
 ## The fit score
 
@@ -82,7 +82,7 @@ Trained on transitions before 2022-23, tested on 2022-23 onwards. **MAE** is the
 
 - **Club data matters a lot for players who change club.** It doubles the explained variation, from 0.211 to 0.445.
 - **The blueprint adds very little on top**: +0.003 R² and +0.002 AUC. It correlates 0.62 with current role score, so most of what it says (he plays like a successful player) the model already knows. A style-only version, which compares the shape of the profile rather than its level, added nothing either. In this data, players like past successful ones are not better predicted to succeed at that club than the player and club numbers already suggest. The blueprint stays in as an explanation for scouts ("plays like Kane 2017-18"), not as a source of accuracy.
-- **Projections shrink towards average.** An elite player's projected score is well below his current one (Kane 2.6 → 0.4 at Tottenham), because historically very high seasons tend not to repeat. Compare `projected` values with each other, not with current role scores.
+- **Projections shrink towards average.** An elite player's projected score is well below his current one (Kane 2.6 → 0.4 at Tottenham), because historically very high seasons tend not to repeat. The projected scores support comparisons across destination clubs.
 
 ### Shortlist (`--club X --role R`)
 
@@ -94,7 +94,7 @@ The shortlist covers every player in that role with 900+ minutes in the latest s
 
 **Player → clubs** (`"Name" --development`) adds `projected`, `vs_current`, `upgrade`, `develop`, `blueprint`, `plays_like` and `evidence` to the club ranking. `vs_current` is his projected score at the club minus the club's best current regular in his role. Clubs where he would be an upgrade (`vs_current` > 0) come first, ranked by `projected`; the rest follow, ranked by `vs_current`. This was tested on 150 random players against two simpler orders. Ranking by `projected` alone made Bayern or PSG the #1 club for every player, and 95% of those #1 picks were clubs where he would not be an upgrade. Ranking by `vs_current` alone favoured clubs that are weak in his position: 49% of #1 picks were clubs where he would be below average. The combined order gets that to 12% and 0%, with 17 different #1 clubs. It still leans towards strong clubs (76% of top-3 picks come from the strongest third), but only ones where he would improve the team. Clubs with no regular in his role (for example, no wingers in a 3-5-2) have a blank `vs_current` and come last. The rule-based score is shown as `style_fit`.
 
-The fitted classifier and regressor ship in `teamfit/artifacts/development_model.pkl`. Run `python -m teamfit.prepare` with the release dependencies to refresh them after changing the training inputs. Local runs with different dependencies use a separate cache in `teamfit/.cache/`.
+The fitted classifier and regressor ship in `teamfit/artifacts/development_model.pkl`. The build refreshes the fitted pipelines when their training inputs change. Local runs with different dependencies use a separate cache in `teamfit/.cache/`.
 
 ## Limits
 
@@ -102,7 +102,7 @@ The fitted classifier and regressor ship in `teamfit/artifacts/development_model
 - A player who moved clubs mid-season has his minutes split evenly between both clubs.
 - Positions come from Transfermarkt's single listed sub-position, not from where he actually played each match.
 - The development model finds correlations, not causes. Players are not assigned to clubs at random: good players join good clubs. It shows which kinds of moves have tended to go well, not what a club will do for a player.
-- An R² of about 0.45 and an AUC of about 0.69 are useful signals but far from certain. Treat the scores as ranking aids, not numbers to quote.
+- An R² of about 0.45 and an AUC of about 0.69 are useful signals but far from certain. These scores help rank possible moves.
 - Club blueprints rely on club history in the Big Five since 2014-15. Recently promoted clubs mostly use the fallback, and long-serving stars (Kane at Tottenham) dominate their club's blueprint.
 - Some rows in the player files appear twice (same player, league and season, differing only in the `match_*` columns). `load_players()` keeps one of each.
 - This is a compatibility screen for shortlisting, not a prediction that a player will succeed in a coach's system.

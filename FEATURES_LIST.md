@@ -2,9 +2,9 @@
 
 A short version of `FEATURES.md`. Each feature has a name, what it tells a scout, and the columns it comes from. Column meanings are in `README.md`.
 
-**One rule for everything:** compare players fairly by using **per 90 minutes**. A striker with 10 goals in 900 minutes is better than one with 10 goals in 3,000 minutes. Per 90 = `stat ÷ minutes × 90`.
+Per-90 rates account for playing time. A striker with 10 goals in 900 minutes scores 1.0 goal per 90, compared with 0.3 for 10 goals in 3,000 minutes. The formula is `stat ÷ minutes × 90`.
 
-**Only compare like with like:** forwards with forwards and defenders with defenders. Use the `tm_sub_position` column to group players.
+Position groups come from `tm_sub_position`, so comparisons are between players in similar roles.
 
 ---
 
@@ -12,7 +12,7 @@ A short version of `FEATURES.md`. Each feature has a name, what it tells a scout
 
 Uses the latest season's player file.
 
-| Feature | What it tells you | Columns |
+| Feature | Interpretation | Columns |
 |---|---|---|
 | Goals per 90 | How often he scores | `goals`, `minutes` |
 | Expected goals (xG) per 90 | How many good chances he gets, whether or not he scores them | `npxg`, `minutes` |
@@ -25,17 +25,17 @@ Uses the latest season's player file.
 | Build-up involvement | Same, but only the earlier passes in the move. Good for midfielders and defenders | `xg_buildup`, `minutes` |
 | Availability | How much of the season he actually played | `minutes`, team `matches` |
 
-**Gap to know about:** this data has no tackles, passing accuracy or goalkeeper saves. The ratings work well for attackers but are weak for centre-backs and keepers. The team still has to decide how to handle that.
+**Data coverage.** this data has no tackles, passing accuracy or goalkeeper saves. The ratings work well for attackers but are weak for centre-backs and keepers.
 
 ---
 
 ## 2. Potential: where will he be in a season or two?
 
-Uses all 12 seasons. We look at players who were like him in the past and see what happened to them next.
+The analysis spans 12 seasons and follows the subsequent performance of comparable players.
 
-**What we know about him now:**
+**Player profile**
 
-| Feature | What it tells you | Columns |
+| Feature | Interpretation | Columns |
 |---|---|---|
 | Age | Young players usually improve; players past about 30 usually decline | `age_on_sep_1` |
 | Height, preferred foot | Physical profile | `height_cm`, `foot` |
@@ -47,10 +47,10 @@ Uses all 12 seasons. We look at players who were like him in the past and see wh
 | Market value trend | Does the market rate him higher or lower than a year ago? | `market_value_start_eur`, `market_value_end_eur` |
 | Experience | How many seasons he has already played at this level | count of past player files he appears in |
 
-**What we want to predict (the answer):**
+**Prediction targets**
 
 1. **Does he stay at this level?** Is he still a regular in the Big Five next season, or has he dropped down a level, moved abroad or retired?
-2. **Does he get better or worse?** Compare his per-90 numbers next season with this season's.
+2. **Does he get better or worse?** The change in his per-90 numbers measures this season-to-season difference.
 
 ---
 
@@ -60,7 +60,7 @@ Uses the team files.
 
 **What each club looks like:**
 
-| Feature | What it tells you | Columns |
+| Feature | Interpretation | Columns |
 |---|---|---|
 | Pressing intensity | How hard the team presses to win the ball back. Lower PPDA = more pressing | `ppda` |
 | Pressure faced | How hard opponents press this team | `ppda_allowed` |
@@ -72,7 +72,7 @@ Uses the team files.
 
 **What the player brings:**
 
-| Feature | What it tells you | Columns |
+| Feature | Interpretation | Columns |
 |---|---|---|
 | His share of the team's output | Is he the main threat in his team, or a supporting player? | his `xg_chain` vs team `xg_for` |
 | Styles of his past teams | Has he already played in a pressing team, or a team that keeps the ball? | his `team` each season → that team's row |
