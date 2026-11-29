@@ -3,8 +3,8 @@
 Run the API from the repository root.
 
 ```powershell
-py -m pip install -r requirements.txt
-py -m uvicorn api:app --host 127.0.0.1 --port 8000
+py -3.12 -m pip install -r requirements.txt
+py -3.12 -m uvicorn api:app --host 127.0.0.1 --port 8000
 ```
 
 Run React in a second terminal.

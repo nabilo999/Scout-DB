@@ -94,7 +94,7 @@ The shortlist covers every player in that role with 900+ minutes in the latest s
 
 **Player → clubs** (`"Name" --development`) adds `projected`, `vs_current`, `upgrade`, `develop`, `blueprint`, `plays_like` and `evidence` to the club ranking. `vs_current` is his projected score at the club minus the club's best current regular in his role. Clubs where he would be an upgrade (`vs_current` > 0) come first, ranked by `projected`; the rest follow, ranked by `vs_current`. This was tested on 150 random players against two simpler orders. Ranking by `projected` alone made Bayern or PSG the #1 club for every player, and 95% of those #1 picks were clubs where he would not be an upgrade. Ranking by `vs_current` alone favoured clubs that are weak in his position: 49% of #1 picks were clubs where he would be below average. The combined order gets that to 12% and 0%, with 17 different #1 clubs. It still leans towards strong clubs (76% of top-3 picks come from the strongest third), but only ones where he would improve the team. Clubs with no regular in his role (for example, no wingers in a 3-5-2) have a blank `vs_current` and come last. The rule-based score is shown as `style_fit`.
 
-The fitted model is cached in `teamfit/.cache/`. It is rebuilt automatically (about 15 s) when the data files or the code change.
+The fitted classifier and regressor ship in `teamfit/artifacts/development_model.pkl`. Run `python -m teamfit.prepare` with the release dependencies to refresh them after changing the training inputs. Local runs with different dependencies use a separate cache in `teamfit/.cache/`.
 
 ## Limits
 

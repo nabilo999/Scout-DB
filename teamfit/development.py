@@ -17,6 +17,12 @@ so nothing from the future leaks into training. Nearest historical lookalikes
 """
 
 import pickle
+import hashlib
+import json
+import os
+import sys
+import tempfile
+from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
@@ -50,8 +56,42 @@ FEATURES = PLAYER_FEATURES + CLUB_FEATURES + BLUEPRINT_FEATURES
 
 # Building the training blueprints takes ~15 s, so the fitted model is cached
 # and rebuilt whenever the data files or this package's code change.
-CACHE_FILE = Path(__file__).resolve().parent / ".cache" / "development_model.pkl"
-CACHE_INPUTS = [PLAYERS_FILE, TEAMS_FILE] + sorted(Path(__file__).resolve().parent.glob("*.py"))
+PACKAGE_DIR = Path(__file__).resolve().parent
+RELEASE_MODEL = PACKAGE_DIR / "artifacts" / "development_model.pkl"
+CACHE_FILE = PACKAGE_DIR / ".cache" / "fitted_pipelines.pkl"
+CACHE_INPUTS = [PLAYERS_FILE, TEAMS_FILE, *[PACKAGE_DIR / name for name in
+                ("development.py", "blueprint.py", "teamfit.py")]]
+
+
+def model_signature():
+    # Git may check out the same text with LF or CRLF on different platforms.
+    return {
+        "inputs": {p.name: hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+                   for p in CACHE_INPUTS},
+        "python": list(sys.version_info[:2]),
+        "packages": {name: version(name) for name in ("scikit-learn", "numpy", "scipy", "pandas")},
+    }
+
+
+def read_pipelines(path, signature):
+    if path.is_file():
+        with path.open("rb") as stream:
+            if json.loads(stream.readline()) == signature:
+                return pickle.load(stream)
+    return None
+
+
+def write_pipelines(path, signature, model):
+    path.parent.mkdir(exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+    try:
+        with temporary.open("wb") as stream:
+            stream.write(json.dumps(signature, sort_keys=True).encode() + b"\n")
+            pickle.dump((model.classifier, model.regressor), stream, protocol=5)
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def next_season(season):
@@ -145,36 +185,39 @@ class DevelopmentModel:
     """Blueprint KNN, projected-score regression, development classifier,
     and a KNN lookalike index per role for evidence."""
 
-    def __init__(self, players, teams):
+    def __init__(self, players, teams, pipelines=None):
         self.players = players
         self.teams = teams
         self.blueprints = Blueprints(players, teams)
         self.seasons = player_seasons(players, teams)
         self.pairs = transitions(self.seasons, teams)
+        self._knn = {}
+        if pipelines is not None:
+            self.classifier, self.regressor = pipelines
+            return
         self.pairs["blueprint"] = self._training_blueprints()
         X = features(self.pairs)[FEATURES]
         self.classifier = new_classifier().fit(X, self.pairs["improved"])
         regular = self._regular()
         self.regressor = new_regressor().fit(X[regular], self.pairs.loc[regular, "next_role_score"])
-        self._knn = {}
 
     @classmethod
     def cached(cls, players, teams):
-        """Load the fitted model from disk if the data and code are unchanged."""
-        key = [(str(f), f.stat().st_mtime, f.stat().st_size) for f in CACHE_INPUTS]
-        try:
-            with open(CACHE_FILE, "rb") as fh:
-                saved_key, model = pickle.load(fh)
-            if saved_key == key:
-                return model
-        except Exception:
-            pass
-        print("Training development model (first run, ~15 s)...", flush=True)
+        """Use the release pipelines, or a local cache for development environments."""
+        signature = model_signature()
+        pipelines = read_pipelines(RELEASE_MODEL, signature)
+        if pipelines is not None:
+            print("Loaded packaged Team Fit model.", flush=True)
+            return cls(players, teams, pipelines)
+        if os.environ.get("VERCEL") == "1":
+            raise RuntimeError("Team Fit artifact is missing or stale. Run python -m teamfit.prepare at build time.")
+        pipelines = read_pipelines(CACHE_FILE, signature)
+        if pipelines is not None:
+            return cls(players, teams, pipelines)
+        print("Training local Team Fit model...", flush=True)
         model = cls(players, teams)
         try:
-            CACHE_FILE.parent.mkdir(exist_ok=True)
-            with open(CACHE_FILE, "wb") as fh:
-                pickle.dump((key, model), fh)
+            write_pipelines(CACHE_FILE, signature, model)
         except OSError:
             pass
         return model
@@ -197,6 +240,8 @@ class DevelopmentModel:
         """Time-based check: train on early transitions, test on later ones.
         Each model is compared with smaller versions of itself (player only;
         player + club) to show what the club data and the blueprint add."""
+        if "blueprint" not in self.pairs:
+            self.pairs["blueprint"] = self._training_blueprints()
         X, pairs = features(self.pairs), self.pairs
         train = pairs["season"] < TEST_FROM_SEASON
         test = ~train

@@ -1,14 +1,16 @@
 """Small local API that lets the React page call the Python scouting model."""
 
 from contextlib import asynccontextmanager
+from io import BytesIO
 from pathlib import Path
 from typing import Optional
+from urllib.parse import quote, unquote
 
 import matplotlib
 # The server can save Matplotlib images without opening a desktop window.
 matplotlib.use("Agg")
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Cookie, FastAPI, HTTPException, Query, Response
 from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel
 
@@ -62,17 +64,21 @@ def search_players(q: str = Query(default="", max_length=80)):
 
 # The older prototype sends the player name in a POST request body.
 @app.post("/api/report")
-def create_report(request: ReportRequest):
+def create_report(request: ReportRequest, response: Response):
     try:
         # Call the model like any Python function. FastAPI sends the returned
         # report data as JSON.
-        return find_similar_players(
+        report = find_similar_players(
             request.player_name,
             show_graph=False,
             return_report=True,
             use_regular_season=request.use_regular_season,
             player_id=request.player_id,
+            save_graph=False, verbose=False,
         )
+        # The graph request can reach a different serverless instance.
+        response.set_cookie("scout_graph", quote(request.model_dump_json()), path="/api/graph", httponly=True)
+        return report
     except ValueError as error:
         # Tell the browser when the requested report cannot be found.
         raise HTTPException(status_code=404, detail=str(error)) from error
@@ -83,7 +89,19 @@ def create_report(request: ReportRequest):
 
 # The older prototype requests the saved chart as a separate image.
 @app.get("/api/graph")
-def get_graph():
+def get_graph(scout_graph: Optional[str] = Cookie(default=None)):
+    if scout_graph:
+        try:
+            selection = ReportRequest.model_validate_json(unquote(scout_graph))
+            image = BytesIO()
+            find_similar_players(
+                selection.player_name, player_id=selection.player_id,
+                use_regular_season=selection.use_regular_season, show_graph=False,
+                graph_output=image, verbose=False,
+            )
+            return Response(image.getvalue(), media_type="image/png", headers={"Cache-Control": "no-store"})
+        except ValueError as error:
+            raise HTTPException(status_code=400, detail="Invalid graph selection.") from error
     if not GRAPH_PATH.exists():
         raise HTTPException(status_code=404, detail="Generate a report to create the graph.")
     # Request a fresh copy each time because the image file can be overwritten.

@@ -1,0 +1,17 @@
+**/node_modules/
+**/dist/
+**/__pycache__/
+**/.cache/
+.venv/
+web/
+Old data (not needed, dont remove)/
+players/*.csv
+!players/players_allYears.csv
+!players/players_attack.csv
+!players/players_midfield.csv
+!players/players_attack_scored.csv
+!players/players_midfield_scored.csv
+teams/*.csv
+!teams/teams_allYears.csv
+Attribute Dataset/*.csv
+!Attribute Dataset/report_attributes_32_percentiles_2025-26.csv

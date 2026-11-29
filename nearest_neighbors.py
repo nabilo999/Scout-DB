@@ -119,7 +119,7 @@ def check_latest_season(matches, min_minutes=450):
 def find_similar_players(
     player_name, n_neighbors=20, min_minutes=450, show_graph=True, return_report=False,
     use_regular_season=False, player_id=None, n_shown=5,
-    *, season=None, league=None, tables=None, save_graph=True, verbose=True,
+    *, season=None, league=None, tables=None, save_graph=True, verbose=True, graph_output=None,
 ):
     """Print and return the closest earlier player-seasons and their average outlook.
 
@@ -282,7 +282,7 @@ def find_similar_players(
         print("\nNo matched players had an observed next-season row in these files.")
 
     if save_graph or show_graph:
-        plot_neighbors(ranked, current, n_shown, save_graph, show_graph, verbose)
+        plot_neighbors(ranked, current, n_shown, save_graph, show_graph, verbose, graph_output)
 
     if return_report:
         prediction = None
@@ -310,7 +310,7 @@ def find_similar_players(
     return results_table
 
 
-def plot_neighbors(ranked, current, n_neighbors, save_graph, show_graph, verbose):
+def plot_neighbors(ranked, current, n_neighbors, save_graph, show_graph, verbose, graph_output=None):
     shown = ranked.head(n_neighbors + 10).copy()
     shown["label"] = shown["player"] + " (" + shown["season"] + ")"
     shown = shown.iloc[::-1]
@@ -333,8 +333,8 @@ def plot_neighbors(ranked, current, n_neighbors, save_graph, show_graph, verbose
     ], loc="upper left", bbox_to_anchor=(1.02, 1))
     figure.tight_layout(rect=(0, 0, 0.76, 1))
     if save_graph:
-        graph_path = Path(__file__).parent / "player_similarity.png"
-        figure.savefig(graph_path, dpi=160)
+        graph_path = graph_output if graph_output is not None else Path(__file__).parent / "player_similarity.png"
+        figure.savefig(graph_path, format="png", dpi=160)
         if verbose:
             print(f"\nSaved similarity graph to: {graph_path}")
     if show_graph:

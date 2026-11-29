@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "website": { "root": "front-end", "framework": "vite" },
+    "scouting": {
+      "root": ".",
+      "framework": "fastapi",
+      "entrypoint": "api:app",
+      "buildCommand": "python -m teamfit.prepare"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "scouting" } },
+    { "source": "/(.*)", "destination": { "service": "website" } }
+  ]
+}
