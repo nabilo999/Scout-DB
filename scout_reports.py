@@ -188,6 +188,41 @@ class ScoutReports:
         # React uses that flag when deciding whether the search has a clear match.
         return [{**player, "exact_match": rank == 0} for rank, player in matches[:12]]
 
+    @lru_cache(maxsize=1)
+    def signing_catalog(self):
+        """Current reportable players, with the same ratings and attributes as their reports."""
+        by_provider = {}
+        for club in self.destination_teams.itertuples():
+            provider_id = self.sofascore_clubs.get(search_key(club.team))
+            if provider_id:
+                by_provider[(club.league, provider_id)] = club.team
+
+        records = []
+        for key in sorted(self.report_player_ids):
+            player, attr, _ = self.catalog[key]
+            history = self.histories.get(key)
+            row = history.iloc[-1] if history is not None else {}
+            trend = self.ratings.trend(int(key) if history is not None else None, REPORT_SEASON, history)
+            club = player["club"] or ""
+            if history is None and attr is not None:
+                club = by_provider.get((player["league"], attr["sofascore_team_id"]), club)
+            group = value_or_none(row.get("tm_position"))
+            role = value_or_none(row.get("tm_sub_position"))
+            codes = re.findall(r"\b(?:GK|D|M|F)\b", player["position"] or "")
+            names = {"GK": "Goalkeeper", "D": "Defender", "M": "Midfield", "F": "Attack"}
+            records.append({
+                "id": key, "name": player["name"], "league": player["league"],
+                "teams": [name.strip() for name in club.split(",") if name.strip()],
+                "positions": [group] if group else [names[c] for c in codes], "role": role,
+                "country": value_or_none(row.get("citizenship")),
+                "age": int(player["age"]) if player["age"] is not None else None,
+                "value": player["market_value_eur"], "rating": value_or_none(trend["seasons"][-1]["percentile"]),
+                "attributes": [value_or_none(attr[field]) for field in self.percentile_fields] if attr else [],
+            })
+        records.sort(key=lambda item: (search_key(item["name"]), item["id"]))
+        return {"season": REPORT_SEASON, "metrics": [f.removesuffix("_percentile") for f in self.percentile_fields],
+                "players": records}
+
     def club_ids(self, key):
         player, attr, _ = self.catalog[key]
         # For records that list several clubs, use the last club listed for branding.

@@ -12,14 +12,15 @@
   min-height: 100svh;
   position: relative;
   overflow: hidden;
-  background: var(--paper);
-  display: flex;
-  justify-content: center;
+  background: radial-gradient(ellipse at 50% 40%, #fff 12%, #f8f6f5 100%);
+  display: grid;
+  place-items: center;
+  padding: 28px 0;
 }
 .corner {
   position: absolute;
-  width: 310px;
-  height: 190px;
+  width: clamp(115px, 24vw, 345px);
+  aspect-ratio: 1.65;
   pointer-events: none;
 }
 .corner-top {
@@ -29,6 +30,8 @@
 .corner-bottom {
   bottom: 0;
   right: 0;
+  width: clamp(135px, 28vw, 405px);
+  aspect-ratio: 1.07;
   transform: rotate(180deg);
 }
 .corner i,
@@ -38,47 +41,150 @@
   inset: 0;
 }
 .corner i {
-  background: var(--red);
-  clip-path: polygon(11% 0, 44% 0, 0 75%, 0 20%);
+  background: #e91f26;
+  clip-path: polygon(9% 0, 43% 0, 0 75%, 0 16%);
 }
 .corner b {
-  background: var(--ink);
-  clip-path: polygon(52% 0, 58% 0, 0 99%, 0 89%);
+  background: #202020;
+  clip-path: polygon(51% 0, 57% 0, 0 100%, 0 90%);
 }
 .corner span {
-  background: #deded8;
-  clip-path: polygon(81% 0, 100% 0, 64% 63%, 45% 63%);
+  background: #2020201f;
+  clip-path: polygon(81% 0, 100% 0, 64% 65%, 45% 65%);
 }
-.search-content {
-  width: min(600px, 86vw);
-  margin-top: clamp(130px, 25vh, 250px);
+.corner-bottom i {
+  clip-path: polygon(16% 0, 50% 0, 0 60%, 0 20%);
+}
+.corner-bottom b {
+  clip-path: polygon(56% 0, 60% 0, 0 72%, 0 68%);
+}
+.corner-bottom span {
+  clip-path: polygon(65% 0, 100% 0, 70% 33%, 56% 33%, 0 100%, 0 77%);
+}
+.landing-content {
+  zoom: 0.85;
+  width: min(89vw, 1040px);
   z-index: 1;
 }
 .scout-logo {
-  display: flex;
-  justify-content: center;
-  color: #080a0b;
-  font-family: Impact, "Arial Narrow", sans-serif;
-  font-size: clamp(64px, 16vw, 126px);
-  font-weight: 400;
-  letter-spacing: -0.025em;
-  line-height: 1;
-  margin: 0 0 42px;
+  display: block;
+  width: clamp(210px, 46.2vw, 533px);
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto clamp(29px, 6.6vw, 74px);
+}
+.landing-menu {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(17px, 3vw, 35px) clamp(11px, 2vw, 24px);
+  width: 90%;
+  margin-inline: auto;
+}
+.menu-button {
+  position: relative;
   isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-height: clamp(54px, 8.3vw, 94px);
+  padding: 5px clamp(8px, 1.5vw, 19px) 5px clamp(11px, 2.3vw, 30px);
+  border: 1px solid #555d6f;
+  border-radius: 4px;
+  background: linear-gradient(155deg, #363d4b 0%, #242936 50%, #171b26 100%);
+  box-shadow: 0 3px 6px #15192338;
+  color: #f7f8fa;
+  text-align: left;
 }
-.scout-logo span {
-  paint-order: stroke fill;
-  -webkit-text-stroke: 8px #fff;
-  filter: drop-shadow(1px 0 0 #25292b) drop-shadow(-1px 0 0 #25292b)
-    drop-shadow(0 -1px 0 #25292b) drop-shadow(0 4px 0 #25292b);
+.menu-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(79% 0, 84% 0, 62% 100%, 57% 100%);
+  background: linear-gradient(90deg, #596274, #3b4353);
 }
-.scout-logo .logo-db {
-  color: var(--red);
-  margin-left: 4px;
+.menu-button:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.menu-button:enabled:hover {
+  background: linear-gradient(155deg, #474f61 0%, #313747 50%, #1d222f 100%);
+}
+.menu-label,
+.menu-db {
+  font-family: Impact, "Arial Narrow", Arial, sans-serif;
+  font-size: clamp(16px, 2.45vw, 29px);
+  line-height: 1.03;
+  text-transform: uppercase;
+  transform: skewX(-12deg);
+  text-shadow: 0 1px 2px #030408;
+}
+.menu-label span {
+  display: block;
+}
+.menu-label {
+  transform: skewX(-12deg) scale(0.94, 1.14);
+  transform-origin: left center;
+}
+.menu-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: clamp(26px, 5vw, 52px);
+  color: #c3c7d1;
+}
+.menu-icon svg,
+.menu-icon img {
+  display: block;
+  width: 100%;
+}
+.menu-db {
+  font-size: clamp(21px, 3.4vw, 38px);
+  color: #8b91a0;
+}
+.search-dialog {
+  width: min(760px, calc(100% - 28px));
+  height: min(460px, calc(100dvh - 28px));
+  max-height: none;
+  padding: clamp(18px, 4vw, 30px);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 10px 38px #15192355;
+}
+.search-dialog[open] {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+}
+.search-dialog::backdrop {
+  background: #15192399;
+}
+.search-dialog h1 {
+  margin: 0 42px 6px 0;
+  font-size: clamp(22px, 4vw, 30px);
+}
+.search-dialog > p {
+  margin: 0 0 16px;
+}
+.search-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 25px;
+}
+.search-close:hover {
+  background: #f3f3f0;
 }
 .search-frame {
-  width: 94%;
-  margin-left: 10%;
   padding: 2px;
   background: var(--ink);
   clip-path: polygon(
@@ -127,18 +233,20 @@
   color: #a4a5a0;
   cursor: default;
 }
-.search-results,
-.search-message {
-  width: 94%;
-  margin: 8px 0 0 10%;
+.search-feedback {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-top: 10px;
+}
+.search-feedback > * {
+  margin: 0;
 }
 .search-results {
   list-style: none;
   padding: 0;
   border: 1px solid var(--line);
   background: var(--paper);
-  max-height: 290px;
-  overflow-y: auto;
 }
 .search-results li + li {
   border-top: 1px solid var(--line);
@@ -728,10 +836,19 @@ tr:nth-child(even) {
 }
 .report-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   width: min(var(--report-width), 100%);
   margin-top: 12px;
   gap: 12px;
+}
+.report-player-actions {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+@media (max-width: 500px) {
+  .report-footer .action-button { min-width: 0; padding-inline: 9px; gap: 4px; }
 }
 .action-button {
   display: inline-flex;
@@ -1083,23 +1200,13 @@ tr:nth-child(even) {
     height: 680px;
   }
 }
+@media (max-width: 560px) {
+  .landing-menu {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 480px) {
-  .corner {
-    width: 200px;
-    height: 125px;
-  }
-  .search-content {
-    margin-top: 30vh;
-    width: 90%;
-  }
-  .search-inner {
-    padding: 8px 12px;
-    min-height: 60px;
-  }
-  .search-inner button {
-    font-size: 12px;
-    padding-left: 10px;
-  }
   .demo-note {
     font-size: 10px;
   }

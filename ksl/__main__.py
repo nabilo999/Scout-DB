@@ -8,6 +8,8 @@
 
 import argparse
 import sys
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import pandas as pd
 
@@ -39,7 +41,7 @@ def find_club(teams, name, season):
     return hits.iloc[0]["team"]
 
 
-def loan_finder(players, teams, model, club):
+def loan_finder(players, teams, model, club, dev=None):
     """Team Fit's best destinations for a player: clubs where he would be an
     upgrade, best projected score first. Stronger clubs in his own league are
     left out (a club doesn't loan a young player to a stronger domestic
@@ -47,8 +49,6 @@ def loan_finder(players, teams, model, club):
     than his own (a much stronger club rarely takes a loanee as a starter).
     A season under 450 minutes is replaced by his previous one, as in the
     Keep/Loan/Sell model."""
-    dev = None
-
     def find(player_id, season):
         nonlocal dev
         if dev is None:
@@ -76,14 +76,14 @@ def loan_finder(players, teams, model, club):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python3 -m ksl", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--club", help="club whose squad to assess")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--club", help="club whose squad to assess")
+    mode.add_argument("--all-clubs", action="store_true", help="export every squad to a standalone CSV")
+    mode.add_argument("--evaluate", action="store_true", help="backtest the predictions and the calls")
     parser.add_argument("--season", help="season of the squad (default: latest)")
     parser.add_argument("--no-loan-clubs", action="store_true", help="don't look up loan destinations")
     parser.add_argument("--csv", help="write the full table to this file")
-    parser.add_argument("--evaluate", action="store_true", help="backtest the predictions and the calls")
     args = parser.parse_args(argv)
-    if not args.club and not args.evaluate:
-        parser.error("give --club or --evaluate")
 
     players, teams = teamfit.load_players(), teamfit.load_teams()
     model = KSLModel(players, teams)
@@ -91,12 +91,42 @@ def main(argv=None):
         if args.evaluate:
             return evaluate(model)
         season = args.season or teams["season"].max()
+        if args.all_clubs:
+            export_squads(model, season, args)
+            return 0
         club = find_club(teams, args.club, season)
         loans = None if args.no_loan_clubs else loan_finder(players, teams, model, club)
         return show(model, club, season, loans, args)
     except ValueError as err:
         print(err, file=sys.stderr)
         return 1
+
+
+def export_squads(model, season, args):
+    clubs = sorted(model.teams.loc[model.teams["season"] == season, "team"].unique())
+    if not clubs:
+        raise ValueError("No clubs found for %s" % season)
+    dev = None if args.no_loan_clubs else DevelopmentModel.cached(model.players, model.teams)
+    squads = []
+    for index, club in enumerate(clubs, 1):
+        loans = loan_finder(model.players, model.teams, model, club, dev) if dev is not None else None
+        team, level, calls = model.recommend(club, season, loan_clubs=loans)
+        squad = calls.assign(season=season, club=club, league=team["league"], squad_level=level,
+                             age=calls["age_on_sep_1"].fillna(calls["age_listed"]).floordiv(1).astype("Int64"))
+        squads.append(squad[["season", "league", "club", "understat_player_id", "player", "age",
+                             "tm_sub_position", "club_minutes", "share", "score", "next_pred",
+                             "potential", "squad_level", "stage", "call", "reason", "blocked_by", "loan_to"]])
+        print("%d/%d %s: %d players" % (index, len(clubs), club, len(squad)), flush=True)
+    result = pd.concat(squads, ignore_index=True)
+    target = Path(args.csv) if args.csv else Path(__file__).with_name("recommendations.csv")
+    with NamedTemporaryFile(dir=target.parent, delete=False) as temp:
+        staged = Path(temp.name)
+    try:
+        result.to_csv(staged, index=False, encoding="utf-8")
+        staged.replace(target)
+    finally:
+        staged.unlink(missing_ok=True)
+    print("Wrote %d recommendations to %s" % (len(result), target))
 
 
 def show(model, club, season, loans, args):

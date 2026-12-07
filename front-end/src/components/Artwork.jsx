@@ -1,11 +1,7 @@
 import { useState } from "react";
 
 export function ScoutLogo() {
-  return (
-    <div className="scout-logo" aria-label="ScoutDB">
-      <span className="logo-scout">SCOUT</span><span className="logo-db">DB</span>
-    </div>
-  );
+  return <img className="scout-logo" src="/brand/scoutdb-outlined.svg" alt="ScoutDB" />;
 }
 
 // One local, reusable silhouette for every player placeholder.
@@ -23,18 +19,18 @@ function PersonIcon({ className, label }) {
   );
 }
 
-function Portrait({ name, url }) {
+function Portrait({ name, url, loading }) {
   const [failed, setFailed] = useState(false);
   if (!url || failed) {
     return <PersonIcon className="player-portrait" label={name + " silhouette"} />;
   }
   return (
     <img className="player-portrait" src={url} alt={name + " photo"}
-      decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)}
+      loading={loading} decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)}
       onLoad={(event) => { if (event.currentTarget.naturalWidth < 4) setFailed(true); }} />
   );
 }
 
-export function PlayerPortrait({ name, url }) {
-  return <Portrait key={url} name={name} url={url} />;
+export function PlayerPortrait({ name, url, loading }) {
+  return <Portrait key={url} name={name} url={url} loading={loading} />;
 }

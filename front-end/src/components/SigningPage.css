@@ -1,0 +1,189 @@
+.signing-screen {
+  min-height: 100svh;
+  padding: clamp(16px, 3vw, 44px);
+  background: #f6f5f3;
+  color: #242933;
+}
+.signing-shell { max-width: 1200px; margin: 0 auto; }
+.signing-mast, .signing-title, .signing-submit, .results-toolbar, .signing-filter header, .result-actions {
+  display: flex;
+  align-items: center;
+}
+.signing-mast {
+  justify-content: space-between;
+  border-bottom: 1px solid #cdd0d4;
+  padding-bottom: 14px;
+}
+.signing-mast img { display: block; width: 118px; }
+.signing-home, .results-toolbar a {
+  color: #414953;
+  font-size: 14px;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.signing-title {
+  gap: 18px;
+  margin-block: clamp(22px, 3.4vw, 46px) 20px;
+}
+.signing-title h1 {
+  font: 400 clamp(32px, 4.2vw, 52px)/1 Impact, "Arial Narrow", sans-serif;
+  letter-spacing: -.015em;
+  text-transform: uppercase;
+  margin: 0;
+}
+.signing-title > span {
+  color: #555f6b;
+  font-size: 14px;
+  padding-left: 15px;
+  border-left: 2px solid #ca2434;
+}
+.signing-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.signing-filter {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid #c7ccd2;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #fff;
+}
+.signing-filter:focus-within { border-color: #7c8593; }
+.signing-filter header {
+  position: relative;
+  isolation: isolate;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 64px;
+  padding: 12px 16px;
+  background: #2c323e;
+  color: #f4f4f5;
+}
+.signing-filter header::after {
+  position: absolute;
+  content: "";
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 30%;
+  background: #3c4451;
+  clip-path: polygon(42% 0,100% 0,100% 100%,0 100%);
+}
+.signing-filter h2 {
+  font: 400 clamp(17px, 1.55vw, 22px)/1.15 Impact, "Arial Narrow", sans-serif;
+  text-transform: uppercase;
+  margin: 0;
+}
+.signing-filter header img { width: 32px; height: 32px; filter: brightness(2.9); }
+.filter-fields {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 16px;
+  min-height: 103px;
+}
+.signing-field { display: grid; gap: 5px; min-width: 0; }
+.signing-field > span, .value-unit { font-size: 12px; font-weight: 600; color: #515b68; }
+.value-unit { margin: 0; font-weight: 400; }
+.signing-field input, .signing-field select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  border: 1px solid #b8bfc7;
+  border-radius: 3px;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 14px;
+  color: #242933;
+  background: #fbfbfc;
+}
+.filter-range { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.attribute-rule { display: grid; grid-template-columns: minmax(0,1fr) 58px 26px; align-items: end; gap: 4px; }
+.attribute-rule input { padding-inline: 4px; }
+.add-rule, .remove-rule {
+  min-height: 38px;
+  border: 1px solid #b6bdc6;
+  border-radius: 3px;
+  background: #f1f3f5;
+  color: #374353;
+}
+.add-rule { width: 100%; font-size: 14px; font-weight: 600; }
+.remove-rule { padding: 0; font-size: 19px; }
+.signing-submit {
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-radius: 4px;
+  background: #252b35;
+  color: #f4f4f5;
+}
+.signing-submit > span { margin-right: auto; }
+.signing-submit strong, .results-toolbar strong { font-variant-numeric: tabular-nums; }
+.signing-reset { border: 0; color: #e1e4e8; background: none; padding: 8px 4px; font-size: 13px; }
+.signing-primary {
+  border: 0;
+  border-radius: 3px;
+  padding: 10px 16px;
+  font-weight: 700;
+  color: white;
+  background: #bb1d31;
+}
+.signing-primary:hover { background: #a3182a; }
+.signing-primary span { margin-left: 8px; }
+.results-toolbar { justify-content: space-between; margin: 0 0 14px; }
+.results-toolbar p { margin: 0; font-size: 15px; }
+.signing-empty { padding: 24px; border: 1px solid #d6d8db; background: white; }
+.signing-results { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 12px; }
+.signing-result { min-width: 0; border: 1px solid #c7ccd2; border-radius: 4px; background: #fff; }
+.signing-result.selected { border-color: #9f2635; }
+.result-details {
+  display: flex;
+  width: 100%;
+  padding: 0;
+  align-items: stretch;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: #252b35;
+}
+.result-face {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  align-items: end;
+  justify-items: center;
+  flex: 0 0 86px;
+  height: 98px;
+  overflow: hidden;
+  background: #e9eced;
+}
+.result-face .player-portrait { width: 100%; height: 92%; min-height: 0; object-fit: contain; object-position: bottom; }
+.result-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; justify-content: center; gap: 4px; padding: 10px 15px; overflow-wrap: anywhere; }
+.result-club { align-self: flex-end; color: #5b6270; font-size: 12px; }
+.result-copy strong { font-size: clamp(16px, 1.9vw, 23px); line-height: 1.1; }
+.result-meta { color: #4d5663; font-size: 13px; }
+.result-actions { flex-wrap: wrap; gap: 8px; border-top: 1px solid #dadde1; padding: 9px; }
+.result-actions button { font-size: 13px; }
+.result-actions button:disabled { cursor: default; border: 1px solid #d2d5d9; background: #f5f5f5; color: #777e87; padding: 8px 12px; border-radius: 3px; }
+.load-signings { display: block; margin: 18px auto; padding: 8px 14px; }
+@media (max-width: 960px) {
+  .signing-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 570px) {
+  .signing-grid, .signing-results { gap: 8px; }
+  .signing-filter header { padding: 10px; min-height: 50px; }
+  .signing-filter header img { width: 23px; height: 23px; }
+  .filter-fields { padding: 10px; }
+  .attribute-rule { grid-template-columns: minmax(0,1fr) 25px; }
+  .attribute-rule > :first-child { grid-column: 1 / -1; }
+  .signing-submit { padding: 10px; gap: 8px; font-size: 13px; }
+  .signing-primary { padding: 10px; }
+  .result-details { flex-direction: column; }
+  .result-face { width: 100%; height: 76px; flex: none; }
+  .result-copy { width: 100%; padding: 8px; }
+  .result-club { font-size: 11px; }
+  .result-meta { font-size: 12px; }
+}

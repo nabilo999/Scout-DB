@@ -2,11 +2,20 @@ import { useEffect, useState } from "react";
 import Landing from "./components/Landing";
 import PlayerReport from "./components/PlayerReport";
 import ScoutPage from "./components/ScoutPage";
-import { getClubColors, getReport } from "./data/scoutApi";
-import { reportView } from "./data/scoutReport";
+import SigningPage from "./components/SigningPage";
+import ShortlistPage from "./components/ShortlistPage";
+import KeepLoanSellPage from "./components/KeepLoanSellPage";
+import { usePlayerReport } from "./data/usePlayerReport";
 import "./App.css";
 
 function readRoute() {
+  const [path, query] = window.location.hash.split("?");
+  if (path === "#/keep-loan-sell") return { page: "keep-loan-sell" };
+  if (path === "#/shortlist" || path === "#/shortlist/compare") {
+    return { page: "shortlist", compare: path.endsWith("/compare"), firstId: new URLSearchParams(query).get("player") };
+  }
+  const signing = /^#\/signing(\/results)?(?:\?(.*))?$/.exec(window.location.hash);
+  if (signing) return { page: "signing", results: !!signing[1], query: signing[2] ?? "" };
   const match = /^#\/(report|scout)\/(.+)$/.exec(window.location.hash);
   if (match) {
     try {
@@ -15,7 +24,8 @@ function readRoute() {
       // A malformed player link opens search.
     }
   }
-  return { page: "search" };
+  const dialog = /^#\/(search|guide|about)$/.exec(window.location.hash);
+  return { page: dialog?.[1] ?? "home" };
 }
 
 export default function App() {
@@ -30,44 +40,40 @@ export default function App() {
     return () => window.removeEventListener("hashchange", navigate);
   }, []);
 
-  if (!route.id) return <Landing onScout={(result) => {
+  function openReport(result) {
     setSelection(result);
     window.location.hash = `/report/${encodeURIComponent(result.id)}`;
-  }} />;
+  }
+
+  if (route.page === "keep-loan-sell") return <KeepLoanSellPage />;
+  if (route.page === "shortlist") return <ShortlistPage compare={route.compare} firstId={route.firstId} onScout={openReport} />;
+  if (route.page === "signing") return (
+    <SigningPage results={route.results} query={route.query} onScout={openReport} />
+  );
+  if (!route.id) return (
+    <Landing
+      page={route.page}
+      onOpen={(page) => {
+        window.history.pushState({ fromLanding: true }, "", `#/${page}`);
+        setRoute(readRoute());
+      }}
+      onClose={() => {
+        if (window.history.state?.fromLanding) {
+          window.history.back();
+          return;
+        }
+        window.history.replaceState(null, "", "#/");
+        setRoute(readRoute());
+      }}
+      onScout={openReport}
+    />
+  );
   return <ReportSession key={route.id} id={route.id} page={route.page}
     name={selection?.id === route.id ? selection.name : null} />;
 }
 
 function ReportSession({ id, page, name }) {
-  const [player, setPlayer] = useState(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const request = new AbortController();
-    const { signal } = request;
-
-    async function load() {
-      try {
-        const report = await getReport(id, signal);
-        if (signal.aborted) return;
-        setPlayer(reportView(report));
-      } catch (failure) {
-        if (!signal.aborted) setError(failure.message);
-        return;
-      }
-      try {
-        const colors = await getClubColors(id, signal);
-        if (!signal.aborted && colors.primary) {
-          setPlayer((current) => ({ ...current, clubColor: colors.primary, clubTextColor: colors.text }));
-        }
-      } catch {
-        // The report keeps its neutral palette if club branding is unavailable.
-      }
-    }
-
-    void load();
-    return () => request.abort();
-  }, [id]);
+  const { player, error } = usePlayerReport(id);
 
   if (!player) {
     return (
@@ -79,7 +85,7 @@ function ReportSession({ id, page, name }) {
               <p>{name ? `Preparing ${name}’s report` : "Preparing player report"}</p>
             </div>
           )}
-          <a className="action-button" href="#/">← New Search</a>
+          <a className="action-button" href="#/search">← New Search</a>
         </div>
       </main>
     );

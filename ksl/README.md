@@ -4,6 +4,7 @@ Gives every player in a club's squad a recommendation (**Keep**, **Loan**, **Sel
 
 ```bash
 python3 -m ksl --club Arsenal                        # latest season, with Team Fit loan destinations
+python3 -m ksl --all-clubs                           # refresh ksl/recommendations.csv for the app
 python3 -m ksl --club Chelsea --season 2024-25 --csv chelsea.csv
 python3 -m ksl --club Brighton --no-loan-clubs       # skip loan destinations (faster)
 python3 -m ksl --evaluate                            # backtest the predictions and the calls

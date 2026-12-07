@@ -1,0 +1,19 @@
+.squad-selectors { display: grid; grid-template-columns: repeat(2, minmax(0, 360px)); gap: 12px; }
+.squad-selector { display: grid; gap: 7px; font-weight: 600; }
+.squad-selector select { min-width: 0; width: 100%; padding: 10px; color: inherit; background: white; border: 1px solid #aeb5be; border-radius: 3px; font: inherit; }
+.squad-results { display: grid; gap: 18px; margin-top: 22px; }
+.squad-selector select:disabled { background: #eeefee; color: #626971; }
+.squad-results ul { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid #c7ccd2; border-radius: 5px; }
+.squad-results li { display: grid; grid-template-columns: minmax(180px, 30%) 1fr; gap: 16px; align-items: baseline; padding: 12px 16px; }
+.squad-player-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; overflow-wrap: anywhere; }
+.squad-call { padding: 3px 8px; border-radius: 3px; font-size: 12px; font-weight: 700; white-space: nowrap; background: #e9ebed; color: #454c55; }
+.squad-call[data-call="KEEP"] { background: #e1eee5; color: #26573c; }
+.squad-call[data-call="LOAN"] { background: #f8ecd2; color: #6f5019; }
+.squad-call[data-call="SELL"] { background: #f6e2e4; color: #932735; }
+.squad-results li + li { border-top: 1px solid #dddfe3; }
+.squad-results small { display: block; color: #555f6b; margin-top: 4px; }
+.squad-results p { margin: 0; font-size: 14px; line-height: 1.45; }
+@media (max-width: 570px) {
+  .squad-selectors { grid-template-columns: 1fr; }
+  .squad-results li { grid-template-columns: 1fr; gap: 6px; }
+}

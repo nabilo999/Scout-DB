@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ShortlistButton from "./ShortlistButton";
 import PlayerCard from "./PlayerCard";
 import OverviewPanel from "./OverviewPanel";
 import PageControls from "./PageControls";
@@ -49,8 +50,11 @@ export default function PlayerReport({ player, playerId }) {
         </div>
       </div>
       <footer className="report-footer">
-        <a className="action-button" href="#/"><span aria-hidden="true">←</span> New Search</a>
-        <a className="action-button primary-action" href={`#/scout/${encodeURIComponent(playerId)}`}>Scout <span aria-hidden="true">→</span></a>
+        <a className="action-button" href="#/search"><span aria-hidden="true">←</span> New Search</a>
+        <div className="report-player-actions">
+          <ShortlistButton player={{ ...player, id: playerId }} />
+          <a className="action-button primary-action" href={`#/scout/${encodeURIComponent(playerId)}`}>Scout <span aria-hidden="true">→</span></a>
+        </div>
       </footer>
     </main>
   );

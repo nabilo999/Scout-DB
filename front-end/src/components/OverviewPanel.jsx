@@ -1,10 +1,10 @@
 import Panel from "./Panel";
 import { DistributionChart, RatingTrendChart } from "./Charts";
 
-export default function OverviewPanel({ player, page }) {
+export default function OverviewPanel({ player, page, title }) {
   if (page === 0)
     return (
-      <Panel title="Attribute Profile">
+      <Panel title={title ?? "Attribute Profile"}>
         {player.distribution?.some((value) => value != null)
           ? <DistributionChart values={player.distribution} labels={player.distributionLabels} />
           : <p className="panel-message">No attribute ratings available.</p>}
@@ -31,7 +31,7 @@ export default function OverviewPanel({ player, page }) {
       </Panel>
     );
   return (
-    <Panel title="Rating Trend">
+    <Panel title={title ?? "Rating Trend"}>
       {player.trend?.seasons.some(({ percentile }) => percentile != null)
         ? <RatingTrendChart trend={player.trend} />
         : <p className="panel-message">No season ratings available.</p>}

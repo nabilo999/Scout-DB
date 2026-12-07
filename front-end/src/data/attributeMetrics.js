@@ -1,4 +1,4 @@
-const groups = [
+export const attributeGroups = [
   {
     title: "Shooting",
     rows: [
@@ -48,7 +48,7 @@ const chartMetrics = [
 
 export function buildAttributePreview(percentiles) {
   return {
-    attributes: groups.map(({ title, rows }) => ({
+    attributes: attributeGroups.map(({ title, rows }) => ({
       title,
       rows: rows.map(([left, leftMetric, right, rightMetric]) => [
         left, percentiles[leftMetric], right, percentiles[rightMetric],

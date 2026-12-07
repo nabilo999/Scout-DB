@@ -1,6 +1,8 @@
 """Small local API that lets the React page call the Python scouting model."""
 
 from contextlib import asynccontextmanager
+import csv
+from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
 from typing import Optional
@@ -11,7 +13,8 @@ import matplotlib
 matplotlib.use("Agg")
 import pandas as pd
 from fastapi import Cookie, FastAPI, HTTPException, Query, Response
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel
 
 from nearest_neighbors import DATA_DIR, find_similar_players
@@ -28,7 +31,9 @@ async def lifespan(app):
 
 # Uvicorn loads this object when we start it with uvicorn api:app.
 app = FastAPI(title="Scout DB", lifespan=lifespan)
+app.add_middleware(GZipMiddleware, minimum_size=100_000, compresslevel=4)
 GRAPH_PATH = Path(__file__).parent / "player_similarity.png"
+SQUAD_CSV = Path(__file__).parent / "ksl" / "recommendations.csv"
 
 # The older prototype searches by name. Read just the player columns
 # from the attack and midfield CSVs, then stack the two lists.
@@ -113,6 +118,40 @@ def get_graph(scout_graph: Optional[str] = Cookie(default=None)):
 @app.get("/api/scout/players")
 def scout_players(q: str = Query(default="", max_length=80)):
     return get_scout_reports().search(q)
+
+
+@app.get("/api/scout/signings")
+def signing_catalog():
+    return JSONResponse(get_scout_reports().signing_catalog())
+
+
+@lru_cache(maxsize=1)
+def saved_squads(file_version):
+    """Index a single generated season. A replaced CSV gets a fresh index."""
+    squads = {}
+    with SQUAD_CSV.open(encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream):
+            club = row["club"]
+            if club not in squads:
+                squads[club] = {"club": club, "league": row["league"], "season": row["season"], "players": []}
+            squads[club]["players"].append({
+                "id": row["understat_player_id"], "name": row["player"], "position": row["tm_sub_position"],
+                "age": row["age"], "call": row["call"], "reason": row["reason"],
+            })
+    return squads
+
+
+@app.get("/api/scout/keep-loan-sell")
+def keep_loan_sell(club: Optional[str] = Query(default=None, max_length=100)):
+    try:
+        squads = saved_squads(SQUAD_CSV.stat().st_mtime_ns)
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=503, detail="The squad recommendations are unavailable.") from error
+    if club is None:
+        return [{"club": s["club"], "league": s["league"], "season": s["season"]} for s in squads.values()]
+    if club not in squads:
+        raise HTTPException(status_code=404, detail="No saved recommendations for this club.")
+    return squads[club]
 
 
 # FastAPI takes player_id from the URL and passes it into the function.
