@@ -120,14 +120,14 @@ function Guide() {
 
 function About() {
   return <div className="info-body">
-    <h2>A football scouting capstone</h2>
-    <p>We built ScoutDB to explore the questions behind a signing. What does a player contribute in their role? How did similar players develop? Where might this player fit?</p>
-    <p>The player cards and transfer menu take inspiration from football career modes. We wanted the same quick path from a name to a scouting decision, with real season records behind each report.</p>
+    <h2>What if you could scout players like you do in FIFA, using stats from real matches?</h2>
+    <p>That question got us started on ScoutDB, our capstone project. We liked how quickly a player card could catch our eye in Career Mode. We wanted to know what it would take to build one from the passes, shots and chances a player actually produces over a season.</p>
+    <p>We brought several models together to look at the same player from different angles. Say a midfielder catches your eye for the chances they create. You can see how they compare with other midfielders, how similar players developed and whether their style fits the club you have in mind.</p>
     <h3>Built by</h3>
     <ul className="credit-links">
-      <li><a href="https://github.com/nabilo999" target="_blank" rel="noreferrer">Nabil</a></li>
+      <li><a href="https://github.com/nabilo999" target="_blank" rel="noreferrer">Nabil Said</a></li>
       <li><a href="https://github.com/ktan0" target="_blank" rel="noreferrer">Kevin Tan</a></li>
-      <li><a href="https://github.com/ddayvian" target="_blank" rel="noreferrer">Day</a></li>
+      <li><a href="https://github.com/ddayvian" target="_blank" rel="noreferrer">Davian Pena</a></li>
     </ul>
     <a className="project-link" href="https://github.com/nabilo999/Scout-DB" target="_blank" rel="noreferrer">View the project on GitHub <span aria-hidden="true">↗</span></a>
   </div>;

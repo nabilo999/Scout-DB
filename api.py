@@ -164,6 +164,16 @@ def scout_report(player_id: str):
     return scouting.report(player_id)
 
 
+@app.get("/api/scout/report/{player_id}/development-focus")
+def scout_development_focus(player_id: str):
+    scouting = get_scout_reports()
+    if player_id not in scouting.report_player_ids:
+        raise HTTPException(status_code=404, detail="Player not found.")
+    if not player_id.isdecimal() or not scouting.attributes.get(player_id):
+        return {"reason": "This player has no linked attribute profile for the development comparison."}
+    return scouting.development_focus.for_player(int(player_id))
+
+
 # The player card uses this route as the source of its portrait image.
 @app.get("/api/scout/portrait/{player_id}")
 def scout_portrait(player_id: str):

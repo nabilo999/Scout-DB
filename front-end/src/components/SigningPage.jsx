@@ -3,6 +3,7 @@ import { getSignings } from "../data/scoutApi";
 import { attributes, filterQuery, leagueNames, matchingPlayers, optionsFor, positionNames, readFilters } from "../data/signingFilters";
 import { attributeGroups } from "../data/attributeMetrics";
 import PlayerTile from "./PlayerTile";
+import ClubBadge from "./ClubBadge";
 import ShortlistButton from "./ShortlistButton";
 import "./SigningPage.css";
 
@@ -155,7 +156,9 @@ function SigningResults({ catalog, query, onScout }) {
       const active = selected === player.id;
       const position = player.role || player.positions.map(p => positionNames[p] || p).join(" / ") || "Position unavailable";
       const tile = { id: player.id, name: player.name, age: player.age, position, club: player.teams.join(" / ") || "Club unavailable" };
-      return <PlayerTile key={player.id} player={tile} selected={active} onSelect={() => select(active ? null : player.id)}>
+      const badgeClub = player.teams.at(-1) || tile.club;
+      return <PlayerTile key={player.id} player={tile} selected={active} onSelect={() => select(active ? null : player.id)}
+        badge={<ClubBadge name={badgeClub} url={player.club_badge_url} fallbackUrl={player.fallback_badge_url} />}>
         {active && <>
           <button type="button" className="signing-primary" onClick={() => onScout(player)}>Scout <span aria-hidden="true">→</span></button>
           <ShortlistButton player={tile} />

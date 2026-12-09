@@ -21,19 +21,21 @@ class DevelopmentFocus:
         result = focus.for_player(1228)       # the player's understat_player_id
     """
 
-    def __init__(self):
+    def __init__(self, data=None, ratings=None, histories=None):
         # Step 1: have the file.
-        self.data = pd.read_csv(FILE)
+        self.data = pd.read_csv(FILE) if data is None else data.copy()
 
         # Step 2: the percentile columns we can look at.
         self.percentile_columns = [column for column in self.data.columns if column.endswith("_percentile")]
 
         # Step 3: get the rating of every player (from scout_ratings.py).
-        master = teamfit.load_players().sort_values(["season", "minutes"])   # the master stats, oldest season first
-        ratings = SeasonRatings(master)                                     # the rating system
+        if histories is None or ratings is None:
+            master = teamfit.load_players().sort_values(["season", "minutes"])
+            ratings = SeasonRatings(master)
+            histories = {str(int(key)): rows for key, rows in master.groupby("understat_player_id")}
         rating_of = {}                                                      # understat id -> rating
         for player_id in self.data["understat_player_id"].dropna().unique():
-            history = master[master["understat_player_id"] == player_id]
+            history = histories.get(str(int(player_id)))
             rating_of[player_id] = ratings.trend(int(player_id), SEASON, history)["seasons"][-1]["percentile"]
         self.data["rating"] = self.data["understat_player_id"].map(rating_of)
 
@@ -56,7 +58,7 @@ class DevelopmentFocus:
         rows = self.data[self.data["understat_player_id"] == player_id]
         if rows.empty:
             raise ValueError(f"No player with id {player_id}")
-        player = rows.sort_values("sofascore_minutes").iloc[-1]    # a player who moved clubs has two rows, use the one with more minutes
+        player = rows.sort_values("sofascore_minutes", na_position="first").iloc[-1]
 
         result = {"player": player["player"], "position": player["position_group"], "league": player["league"]}
         his_rating = player["rating"]
@@ -81,7 +83,7 @@ class DevelopmentFocus:
             else:
                 gaps = self.compare(player, group)
                 if not gaps:
-                    comparison["reason"] = "Nothing stands out: he is at or above the median of this group in every area."
+                    comparison["reason"] = "No gap found in attributes with enough data to compare."
                 else:
                     comparison["headline"] = self.headline(gaps[0]["attribute"], player["position_group"], where)
                     comparison["gaps"] = gaps[:TOP]

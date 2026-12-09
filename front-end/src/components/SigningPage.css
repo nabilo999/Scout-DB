@@ -141,6 +141,7 @@
 .signing-result { min-width: 0; border: 1px solid #c7ccd2; border-radius: 4px; background: #fff; }
 .signing-result.selected { border-color: #9f2635; }
 .result-details {
+  position: relative;
   display: flex;
   width: 100%;
   padding: 0;
@@ -160,9 +161,12 @@
   overflow: hidden;
   background: #e9eced;
 }
+.signing-screen:not(.shortlist-screen) .result-face { background: #fff; }
 .result-face .player-portrait { width: 100%; height: 92%; min-height: 0; object-fit: contain; object-position: bottom; }
 .result-copy { display: flex; flex: 1; min-width: 0; flex-direction: column; justify-content: center; gap: 4px; padding: 10px 15px; overflow-wrap: anywhere; }
 .result-club { align-self: flex-end; color: #5b6270; font-size: 12px; }
+.result-badge { align-self: flex-start; margin: 10px 12px 0 0; }
+.result-badge .club-badge { width: 30px; height: 32px; }
 .result-copy strong { font-size: clamp(16px, 1.9vw, 23px); line-height: 1.1; }
 .result-meta { color: #4d5663; font-size: 13px; }
 .result-actions { flex-wrap: wrap; gap: 8px; border-top: 1px solid #dadde1; padding: 9px; }
@@ -185,5 +189,7 @@
   .result-face { width: 100%; height: 76px; flex: none; }
   .result-copy { width: 100%; padding: 8px; }
   .result-club { font-size: 11px; }
+  .result-badge { position: absolute; top: 6px; right: 6px; margin: 0; }
+  .result-badge .club-badge { width: 24px; height: 26px; }
   .result-meta { font-size: 12px; }
 }

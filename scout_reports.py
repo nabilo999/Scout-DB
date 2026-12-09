@@ -10,6 +10,7 @@ import unicodedata
 
 import pandas as pd
 
+from development_focus import DevelopmentFocus
 from nearest_neighbors import find_similar_players, load_player_tables
 from scout_appearance import SOFASCORE_IMAGES, TRANSFERMARKT_BADGES, club_palette, transfermarkt_portrait
 from scout_ratings import SeasonRatings
@@ -77,6 +78,7 @@ class ScoutReports:
 
         # Int64 is pandas' integer type that also allows missing IDs.
         attributes = pd.read_csv(ATTRIBUTE_FILE, dtype={"understat_player_id": "Int64"})
+        self.development_focus = DevelopmentFocus(attributes, self.ratings, self.histories)
         self.percentile_fields = [name for name in attributes if name.endswith("_percentile")]
         # defaultdict creates an empty list or counter the first time a key is used.
         self.attributes = defaultdict(list)
@@ -213,6 +215,7 @@ class ScoutReports:
             records.append({
                 "id": key, "name": player["name"], "league": player["league"],
                 "teams": [name.strip() for name in club.split(",") if name.strip()],
+                **self.club_badges(key),
                 "positions": [group] if group else [names[c] for c in codes], "role": role,
                 "country": value_or_none(row.get("citizenship")),
                 "age": int(player["age"]) if player["age"] is not None else None,
@@ -236,6 +239,14 @@ class ScoutReports:
     def colors(self, key):
         # The asterisk passes the two IDs as separate arguments to the color helper.
         return club_palette(*self.club_ids(key))
+
+    def club_badges(self, key):
+        sofascore_id, transfermarkt_id = self.club_ids(key)
+        fallback = f"{TRANSFERMARKT_BADGES}/{transfermarkt_id}.png" if transfermarkt_id is not None else None
+        return {
+            "club_badge_url": f"{SOFASCORE_IMAGES}/team/{sofascore_id}/image" if sofascore_id is not None else fallback,
+            "fallback_badge_url": fallback if sofascore_id is not None else None,
+        }
 
     def portrait(self, key):
         # Check the newest attribute rows first for a Sofascore image link.
@@ -278,8 +289,6 @@ class ScoutReports:
             if not snapshot:
                 snapshot["minutes"] = value_or_none(attr["sofascore_minutes"])
             snapshot["passing_accuracy"] = value_or_none(attr["passing_accuracy_pct"])
-        sofascore_id, transfermarkt_id = self.club_ids(key)
-        transfermarkt_badge = f"{TRANSFERMARKT_BADGES}/{transfermarkt_id}.png" if transfermarkt_id is not None else None
         # The trend supplies the three chart points and the headline rating.
         trend = self.ratings.trend(int(key) if history is not None else None, player["season"], history)
         # FastAPI turns this dictionary into JSON. Each top-level key serves
@@ -292,8 +301,7 @@ class ScoutReports:
                 # The portrait route chooses a provider. For badges, give the
                 # browser the preferred provider and a fallback when available.
                 "photo_url": f"/api/scout/portrait/{key}",
-                "club_badge_url": f"{SOFASCORE_IMAGES}/team/{sofascore_id}/image" if sofascore_id is not None else transfermarkt_badge,
-                "fallback_badge_url": transfermarkt_badge if sofascore_id is not None else None,
+                **self.club_badges(key),
             },
             # Strip the CSV suffix so React can look up the scores by metric name.
             "attributes": None if attr is None else {

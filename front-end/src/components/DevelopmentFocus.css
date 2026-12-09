@@ -1,0 +1,21 @@
+.focus-dialog {
+  width: min(580px, calc(100% - 28px));
+  max-height: calc(100dvh - 32px);
+  padding: clamp(18px, 4vw, 30px);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 10px 38px #15192355;
+}
+.focus-dialog::backdrop { background: #15192399; }
+.focus-dialog h2 { margin: 0 38px 4px 0; }
+.focus-player { margin: 0; color: var(--muted); }
+.focus-group { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 16px; }
+.focus-group h3 { margin: 0; font-size: 18px; }
+.focus-group p { margin: 5px 0 10px; color: var(--muted); font-size: 14px; }
+.focus-group table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.focus-group th, .focus-group td { padding: 8px 4px; text-align: right; }
+.focus-group th:first-child { text-align: left; }
+.focus-group thead { background: #f3f3f0; color: var(--muted); font-size: 12px; }
+.focus-group td:last-child { white-space: nowrap; color: var(--red); }

@@ -844,6 +844,7 @@ tr:nth-child(even) {
 }
 .report-player-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-inline-start: auto;
 }

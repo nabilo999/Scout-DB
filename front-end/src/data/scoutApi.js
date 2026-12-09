@@ -37,6 +37,10 @@ export function getReport(id, signal) {
   return getJson(`/report/${encodeURIComponent(id)}`, signal);
 }
 
+export function getDevelopmentFocus(id, signal) {
+  return getJson(`/report/${encodeURIComponent(id)}/development-focus`, signal);
+}
+
 export function getClubColors(id, signal) {
   return getJson(`/report/${encodeURIComponent(id)}/club-colors`, signal);
 }
