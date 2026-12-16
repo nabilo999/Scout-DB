@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="152" height="40" viewBox="0 0 152 40">
+  <rect width="152" height="40" rx="7" fill="#c6091b"/>
+  <path transform="translate(15 10) scale(.83)" d="M5 19 19 5M6 5h13v13" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="44" y="25.5" fill="white" font-family="Arial, sans-serif" font-size="15" font-weight="bold">Try ScoutDB</text>
+</svg>

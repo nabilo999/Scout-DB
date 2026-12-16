@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="103" height="40" viewBox="0 0 103 40">
+  <rect width="103" height="40" rx="7" fill="#222936"/>
+  <path transform="translate(15 10) scale(.83)" d="M3 20v-2a6 6 0 0 1 12 0v2M9 4a3.5 3.5 0 1 0 .01 0M16 4a3.5 3.5 0 0 1 0 7m1 2q5 1 5 7" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="44" y="25.5" fill="white" font-family="Arial, sans-serif" font-size="15" font-weight="bold">Team</text>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="148" height="40" viewBox="0 0 148 40">
+  <rect width="148" height="40" rx="7" fill="#222936"/>
+  <path transform="translate(15 10) scale(.83)" d="m3 5 7 7-7 7m10 0h8" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="44" y="25.5" fill="white" font-family="Arial, sans-serif" font-size="15" font-weight="bold">Run Locally</text>
+</svg>
